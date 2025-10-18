@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AI Study Assistant</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 30px;
+      }
+      .drop {
+        border: 2px dashed #aaa;
+        padding: 40px;
+        text-align: center;
+      }
+      pre {
+        white-space: pre-wrap;
+        background: #f7f7f7;
+        padding: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>AI Study Assistant</h1>
+    <div class="drop" id="drop">Drop PDF/DOCX/TXT here or click to select</div>
+    <input id="file" type="file" style="display: none" />
+    <h2>Summary</h2>
+    <pre id="summary">(none)</pre>
+    <h2>Quiz</h2>
+    <pre id="quiz">(none)</pre>
+
+    <script>
+      const drop = document.getElementById("drop");
+      const fileInput = document.getElementById("file");
+      const summary = document.getElementById("summary");
+      const quiz = document.getElementById("quiz");
+
+      drop.addEventListener("click", () => fileInput.click());
+      drop.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        drop.style.borderColor = "#333";
+      });
+      drop.addEventListener("dragleave", (e) => {
+        drop.style.borderColor = "#aaa";
+      });
+
+      drop.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        const f = e.dataTransfer.files[0];
+        await uploadFile(f);
+      });
+
+      fileInput.addEventListener("change", async (e) => {
+        const f = e.target.files[0];
+        await uploadFile(f);
+      });
+
+      async function uploadFile(f) {
+        const fd = new FormData();
+        fd.append("file", f);
+        summary.textContent = "Processing...";
+        quiz.textContent = "Processing...";
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (data.error) {
+          summary.textContent = data.error;
+          quiz.textContent = "";
+        } else {
+          summary.textContent = data.summary;
+          quiz.textContent = JSON.stringify(data.quiz, null, 2);
+        }
+      }
+    </script>
+  </body>
+</html>
